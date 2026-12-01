@@ -1,5 +1,5 @@
-// 划龍舟大賽：跟著鼓聲按鍵划槳，打得準船就快、連擊越多鼓越快；最後照台灣龍舟賽的規矩「奪標」——抓準時機搶到終點的錦旗才算完賽。
-// 10 個賽場、單人對電腦、雙人同一台、連線最多 6 艘（每人算自己的船，房主算電腦和名次）。人物用節奏引擎的 Q 版畫法（drum.js 要先載入）。
+// 划龍舟大賽：跟著鼓聲按鍵划槳，打得準船就快、連擊越多鼓越快；船頭衝過終點線就算完賽。
+// 200 個賽場（前 10 場手做，後面用固定種子產生，越後面電腦越強）、單人對電腦、雙人同一台、連線最多 6 艘（每人算自己的船，房主算電腦和名次）。人物用節奏引擎的 Q 版畫法（drum.js 要先載入）。
 (function(){
 'use strict';
 const W=800,H=500,TC='"Noto Sans TC","Microsoft JhengHei",sans-serif',TAU=Math.PI*2,PX=9;
@@ -20,8 +20,19 @@ const STAGES=[
  {n:'夕陽港灣',len:340,ai:.83,boats:6,sky:['#ff8a5a','#ffd8a0'],hill:'#8a4a3a',water:'#a85a4a',deco:'city'},
  {n:'端午總決賽',len:360,ai:.92,boats:6,sky:['#5ab0f0','#e8f8ff'],hill:'#3a8a4a',water:'#1a7aa8',deco:'stand'},
 ];
+(function(){ const PL=[['碧潭',0],['冬山河',1],['鹿港溪',2],['台南運河',3],['愛河',4],['基隆河',5],['日月潭',6],['新店溪',0],['淡水河',5],['大漢溪',1],['頭前溪',2],['大甲溪',6],['濁水溪',2],['曾文溪',3],['高屏溪',8],['蘭陽溪',1],['秀姑巒溪',6],['卑南溪',8],['龍潭湖',0],['澄清湖',6]],
+   SF=['初賽','邀請賽','夜賽','雨中賽','黃昏賽','複賽','錦標賽','準決賽','決賽','冠軍賽'],r=rng(4242),out=[];
+   for(let k=0;k<SF.length;k++) for(const [pn,tp] of PL){ const n=pn+SF[k]; if(STAGES.some(s=>s.n===n)) continue; out.push({pn,tp,sf:SF[k]}); }
+   for(let q=0;STAGES.length<200;q++){ const o=out[q],B=STAGES[o.tp],S={n:o.pn+o.sf,sky:B.sky.slice(),hill:B.hill,water:B.water,deco:B.deco};
+     if(o.sf==='夜賽'){ S.night=1; S.sky=['#0e1238','#3a2a5a']; S.hill='#1a1a3a'; S.water='#1a2a5a'; if(S.deco==='stand'||S.deco==='bridge') S.deco='lantern'; }
+     else if(o.sf==='雨中賽'){ S.rain=1; S.sky=['#7a8a9a','#c8d0d8']; S.hill='#4a6a5a'; S.water='#3a6a7a'; }
+     else if(o.sf==='黃昏賽'){ S.sky=['#ff8a5a','#ffd8a0']; S.hill='#8a4a3a'; S.water='#a85a4a'; }
+     else if(r()<.5){ const hx=(h,k)=>'#'+shade(h,k).match(/\d+/g).map(v=>(+v).toString(16).padStart(2,'0')).join(''); S.sky=[hx(S.sky[0],(r()-.5)*.2),S.sky[1]]; S.water=hx(S.water,(r()-.5)*.2); }
+     STAGES.push(S); } })();
+/* 難度：每一關都比上一關強；電腦準度先升，滿了之後再加划槳力道 */
+STAGES.forEach((S,i)=>{ S.ai=+(.2+.72*Math.pow(i/199,.85)).toFixed(3); S.pw=1; if(i>=10){ S.len=Math.min(420,300+Math.round(i*.6)); S.boats=i<60?5:6; } });
 const WIN={perfect:.07,great:.12,good:.18},JT={perfect:'完美！',great:'很好',good:'不錯',miss:'亂划！'},JC={perfect:'#ffd23f',great:'#7af0ff',good:'#86dc4f',miss:'#ff6b7d'},IMP={perfect:1.9,great:1.5,good:1.05};
-const DRAG=.52,GRAB0=-3.2,GRAB1=1.2; /* 船頭在旗子前 3.2 m～後 1.2 m 內按鍵就搶到 */
+const DRAG=.52;
 const BOTN=['阿龍','大勇','小虎','阿強','鐵牛','阿福','旺財','阿海'];
 /* ---------- 龍舟（側面，船頭朝右） ---------- */
 function chibi(c,x,y,s,o){ const R=window.__RHY; if(R&&R.drawChibi) R.drawChibi(c,x,y,s,o); else { c.fillStyle=o.body; c.beginPath(); c.arc(x,y-20*s,10*s,0,TAU); c.fill(); } }
@@ -46,7 +57,7 @@ function boat(c,x,y,s,T,t,o){ o=o||{}; const st=o.stroke||0,crew=o.crew||'#fffff
   c.strokeStyle=T.s; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(-2,-12); c.quadraticCurveTo(-8,-26,-18,-28); c.moveTo(4,-13); c.quadraticCurveTo(2,-28,-6,-34); c.stroke();
   c.strokeStyle=T.s; c.lineWidth=1.4; const ww=Math.sin(t*4)*3; c.beginPath(); c.moveTo(28,0); c.quadraticCurveTo(40,4+ww,46,-2+ww); c.moveTo(26,4); c.quadraticCurveTo(36,12-ww,44,10-ww); c.stroke();
   c.fillStyle=T.h; c.beginPath(); c.arc(30,-4,2.4,0,TAU); c.fill(); c.restore();
-  /* 奪標手：坐在龍頭上，搶旗時伸手 */ const gr=o.grab||0; c.save(); c.translate(14,-34); chibi(c,0,0,.8,{t,body:'#ffd23f',sleeve:'#ffd23f',pants:'#2b2b44',acc:'band',face:1,armL:gr?2.6:.6,armR:gr?2.9:.4,legL:1.3,legR:1.2,mouth:gr?'open':'smile'}); c.restore();
+  /* 船頭手：坐在龍頭上，衝線時舉手 */ const gr=o.grab||0; c.save(); c.translate(14,-34); chibi(c,0,0,.8,{t,body:'#ffd23f',sleeve:'#ffd23f',pants:'#2b2b44',acc:'band',face:1,armL:gr?2.6:.6,armR:gr?2.9:.4,legL:1.3,legR:1.2,mouth:gr?'open':'smile'}); c.restore();
   c.restore();
   c.restore();
   /* 船尾隊旗 */ c.save(); c.translate(x-96*s,y-40*s); c.scale(s,s); c.strokeStyle='#6a4a2a'; c.lineWidth=2; c.beginPath(); c.moveTo(0,10); c.lineTo(0,-30); c.stroke(); c.fillStyle=T.c; c.beginPath(); c.moveTo(0,-30); c.quadraticCurveTo(14,-26+Math.sin(t*6)*3,26,-28); c.lineTo(24,-14); c.quadraticCurveTo(12,-12+Math.sin(t*6+1)*3,0,-16); c.closePath(); c.fill(); c.fillStyle=T.s; c.font='900 10px '+TC; c.textAlign='center'; c.fillText(T.n[0],12,-19); c.restore(); }
@@ -75,31 +86,28 @@ function create(env,opts){
   const teams=[]; for(let i=0;i<n;i++){ let tm; if(i<humans){ const L=net?(net.looks&&net.looks[i])||{}:i===0?opts.look||{}:{}; tm=L.team!=null?+L.team:i; } else tm=-1; teams.push(tm); }
   const usedT=new Set(teams.filter(x=>x>=0)); for(let i=0;i<n;i++){ if(teams[i]<0||(teams.indexOf(teams[i])!==i)){ let k=0; while(usedT.has(k)) k++; teams[i]=k%6; usedT.add(k); } }
   const names=[]; for(let i=0;i<n;i++) names.push(i<humans?(net?(net.names&&net.names[i])||'玩家'+(i+1):two?(i+1)+'P':(opts.name||'你')):TEAMS[teams[i]].n);
-  const B=[]; for(let i=0;i<n;i++) B.push({x:0,v:0,combo:0,ph:0,st:0,bpm:96,nextBeat:.6,hitBeat:-1,lastJ:null,jl:0,beatFx:0,state:'race',grab:0,back:0,fin:null,skill:i<humans?0:clamp(S.ai+(i-humans)*.03-(n>4?.04:0),0,.98),grabTry:false});
+  const B=[]; for(let i=0;i<n;i++) B.push({x:0,v:0,combo:0,ph:0,st:0,bpm:96,nextBeat:.6,hitBeat:-1,lastJ:null,jl:0,beatFx:0,state:'race',grab:0,back:0,fin:null,skill:i<humans?0:clamp(S.ai+(i-humans)*.03-(n>4?.04:0),0,.98),pw:i<humans?1:S.pw});
   let t=0,ended=false,cd=pv?0:3.4,T=0,fx=[],cam=0,sendT=0,order=[],lastCd=4,shake=0,endT=null,rain=[];
   const isLocal=i=>!pv&&(two?i<2:!net?i===0:i===me);
   const tone=(f,d,type,v)=>{ const A=env.audio&&env.audio(); if(!A||pv) return; try{ const o=A.createOscillator(),g=A.createGain(),n0=A.currentTime; o.type=type||'sine'; o.frequency.setValueAtTime(f,n0); o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.5),n0+d); g.gain.setValueAtTime(v||.1,n0); g.gain.exponentialRampToValueAtTime(.001,n0+d); o.connect(g); g.connect((env.out&&env.out())||A.destination); o.start(n0); o.stop(n0+d+.02); }catch(e){} };
   const drum=(big)=>{ tone(big?120:150,.22,'sine',big?.32:.2); };
   const splash=(bi,k)=>{ const b=B[bi]; for(let q=0;q<k;q++) fx.push({bi,x:b.x-(Math.random()*8+1),y:0,vx:-2-Math.random()*3,vy:-(20+Math.random()*30),l:.6,w:1}); };
   /* 划槳：看離最近一拍多遠 */
-  function paddle(i){ const b=B[i]; if(b.state==='glide'){ tryGrab(i); return; } if(b.state!=='race'||T<0) return; const period=60/b.bpm,prev=b.prevBeat!=null?b.prevBeat:b.nextBeat-period,dPrev=T-prev,dNext=b.nextBeat-T; let target,dt; if(dPrev<dNext){ target=Math.round(prev*1000); dt=dPrev; } else { target=Math.round(b.nextBeat*1000); dt=-dNext; }
+  function paddle(i){ const b=B[i]; if(b.state!=='race'||T<0) return; const period=60/b.bpm,prev=b.prevBeat!=null?b.prevBeat:b.nextBeat-period,dPrev=T-prev,dNext=b.nextBeat-T; let target,dt; if(dPrev<dNext){ target=Math.round(prev*1000); dt=dPrev; } else { target=Math.round(b.nextBeat*1000); dt=-dNext; }
     if(target===b.hitBeat){ judge(i,'miss'); return; } const a=Math.abs(dt),j=a<=WIN.perfect?'perfect':a<=WIN.great?'great':a<=WIN.good?'good':'miss'; if(j!=='miss') b.hitBeat=target; judge(i,j); }
-  function judge(i,j){ const b=B[i]; b.lastJ=j; b.jl=.5; if(j==='miss'){ b.combo=Math.floor(b.combo/2); b.v*=.85; if(isLocal(i)) tone(200,.12,'square',.05); } else { b.combo++; b.v+=IMP[j]; b.st=0.0001; splash(i,j==='perfect'?8:4); if(isLocal(i)){ drum(j==='perfect'); } } b.bpm=96+Math.min(b.combo,27)*2; }
-  function tryGrab(i){ const b=B[i]; if(b.grabTry||b.state!=='glide') return; b.grab=.6; const d=b.x-LEN; if(d>=GRAB0&&d<=GRAB1){ b.state='done'; b.fin=T; order.push(i); if(isLocal(i)||pv){ env.sfx&&!pv&&env.sfx('win'); } for(let k=0;k<30;k++) fx.push({bi:i,x:LEN,y:-46,vx:(Math.random()-.5)*12,vy:-(30+Math.random()*60),l:1.2,w:0,c:['#ffd23f','#ff5d6d','#fff'][k%3]}); }
-    else { b.grabTry=true; if(isLocal(i)) tone(180,.3,'sawtooth',.06); } }
-  /* 電腦：每一拍照實力決定打得準不準；最後搶旗 */
+  function judge(i,j){ const b=B[i]; b.lastJ=j; b.jl=.5; if(j==='miss'){ b.combo=Math.floor(b.combo/2); b.v*=.85; if(isLocal(i)) tone(200,.12,'square',.05); } else { b.combo++; b.v+=IMP[j]*(b.pw||1); b.st=0.0001; splash(i,j==='perfect'?8:4); if(isLocal(i)){ drum(j==='perfect'); } } b.bpm=96+Math.min(b.combo,27)*2; }
+  /* 船頭衝過終點線就完賽（時間照這一格內的比例補準） */
+  function cross(i,px){ const b=B[i]; b.state='done'; b.grab=.8; b.fin=T-(b.v>0?clamp((b.x-LEN)/b.v,0,.05):0); order.push(i); if(isLocal(i)&&!pv) env.sfx&&env.sfx('win'); for(let k=0;k<30;k++) fx.push({bi:i,x:LEN,y:-46,vx:(Math.random()-.5)*12,vy:-(30+Math.random()*60),l:1.2,w:0,c:['#ffd23f','#ff5d6d','#fff'][k%3]}); }
+  /* 電腦：每一拍照實力決定打得準不準 */
   function botBeat(i){ const b=B[i],s=b.skill,r=Math.random(); if(r<.06*(1-s)) return; const j=r<.25+.55*s?'perfect':r<.6+.3*s?'great':r<.92?'good':'miss'; if(j==='miss'){ judge(i,'miss'); return; } b.hitBeat=Math.round(b.nextBeat*1000); judge(i,j); }
   function updBoat(i,dt){ const b=B[i]; if(b.state==='done'){ b.v*=Math.exp(-1.2*dt); b.x+=b.v*dt; return; }
-    if(b.state==='back'){ b.back-=dt; b.v+=(-3-b.v)*Math.min(1,dt*2); b.x+=b.v*dt; if(b.back<=0||b.x<LEN-14){ b.state='race'; b.v=0; b.grabTry=false; } return; }
     if(T<0) return;
     /* 拍子 */ if(b.state==='race'){ while(T>=b.nextBeat){ if(i>=humans||pv) botBeat(i); b.beatFx=1; if(isLocal(i)&&!two) tone(80,.06,'sine',.12); b.prevBeat=b.nextBeat; b.nextBeat+=60/b.bpm; }
       /* 真人錯過一拍沒划：連擊歸零 */ if(i<humans&&!pv){ const prev=Math.round((b.prevBeat||0)*1000); if(prev>0&&b.chk!==prev&&T*1000-prev>WIN.good*1000){ b.chk=prev; if(b.hitBeat!==prev&&b.combo>0){ b.combo=Math.floor(b.combo/2); b.bpm=96+Math.min(b.combo,27)*2; } } } }
     b.beatFx=Math.max(0,b.beatFx-dt*4); b.jl=Math.max(0,b.jl-dt); b.grab=Math.max(0,b.grab-dt);
     if(b.st>0){ b.st+=dt*2.4; if(b.st>=1) b.st=0; }
-    const dr=b.state==='glide'?.18:DRAG; b.v*=Math.exp(-dr*dt); b.x+=b.v*dt;
-    if(b.state==='race'&&b.x>=LEN-11){ b.state='glide'; b.v=Math.max(b.v,3.2); }
-    if(b.state==='glide'){ if((i>=humans||pv)&&!b.grabTry){ const d=b.x-LEN; if(d>=GRAB0+.4&&d<=GRAB1-.3&&Math.random()<dt*(2.5+b.skill*6)){ if(Math.random()<.55+.4*b.skill||pv) tryGrab(i); else b.grabTry=true; } }
-      if(b.x-LEN>GRAB1+.2&&b.state==='glide'){ b.state='back'; b.back=1.8; b.grabTry=false; if(isLocal(i)) { env.sfx('bump'); } fx.push({txt:'沒搶到旗！倒退重來',bi:i,l:1.6}); } } }
+    b.v*=Math.exp(-DRAG*dt); b.x+=b.v*dt;
+    if(b.state==='race'&&b.x>=LEN&&(!net||i===me||i>=humans)) cross(i); }
   /* 連線 */
   if(net){ if(client) net.onmsg=m=>{ if(m.B) m.B.forEach((a,i)=>{ if(i===me) return; const b=B[i]; b.x=a[0]; b.v=a[1]; b.combo=a[2]; b.state=a[3]; b.st=a[4]; b.grab=a[5]; }); if(m.T!=null&&cd<=0) T=Math.max(T,m.T-.05); if(m.order) order=m.order; if(m.end&&!ended){ ended=true; finish(); } };
     else net.onmsg=(m,from)=>{ if(m.b){ const b=B[from],a=m.b; b.x=a[0]; b.v=a[1]; b.combo=a[2]; b.state=a[3]; b.st=a[4]; b.grab=a[5]; if(a[3]==='done'&&!order.includes(from)){ order.push(from); b.fin=a[6]; } } }; }
@@ -108,14 +116,14 @@ function create(env,opts){
     const myRank=rows.indexOf(two?Math.min(...[0,1].map(k=>rows.indexOf(k))):me),mine=i=>two?i<2:i===me;
     if(!net&&!two&&B[0].fin!=null){ try{ const k='arcade.dragon.t.'+si,o=+localStorage.getItem(k)||0; if(!o||B[0].fin<o) localStorage.setItem(k,B[0].fin.toFixed(2)); if(rows[0]===0) localStorage.setItem('arcade.dragon.w.'+si,'1'); }catch(e){} }
     const html='<table class="ls"><tr><th>名次</th><th>隊伍</th><th>時間</th></tr>'+rows.map((i,k)=>'<tr'+(mine(i)?' style="color:#ffd23f"':'')+'><td>'+(k+1)+'</td><td>'+names[i]+(i<humans&&!two&&!net?'':'')+'</td><td>'+(B[i].fin!=null?B[i].fin.toFixed(2)+' 秒':'—')+'</td></tr>').join('')+'</table>';
-    const w=rows[0]; env.end({title:two?names[w]+' 奪標！':mine(w)?'奪標成功！第一名！':names[w]+' 奪標',big:two?(w<2?names[w]+' 獲勝':'電腦獲勝'):'第 '+(rows.indexOf(me)+1)+' 名',html,score:null}); }
+    const w=rows[0]; env.end({title:two?names[w]+' 第一個衝線！':mine(w)?'第一個衝過終點！':names[w]+' 第一個衝線',big:two?(w<2?names[w]+' 獲勝':'電腦獲勝'):'第 '+(rows.indexOf(me)+1)+' 名',html,score:null}); }
   function update(dt){ if(ended) return; dt=Math.min(dt,.05); t+=dt;
     if(cd>0){ cd-=dt; const s=Math.ceil(cd); if(s!==lastCd&&s>=1&&s<=3){ lastCd=s; env.sfx('beep'); } if(cd<=0){ env.sfx('go'); T=0; for(const b of B){ b.nextBeat=.5; } } }
     else T+=dt;
     if(!pv){ if(two){ if(env.hit('KeyF')||env.hit('KeyD')) paddle(0); if(env.hit('KeyJ')||env.hit('Enter')||env.hit('ArrowUp')) paddle(1); } else if(env.hit('Space')||env.hit('KeyJ')||env.hit('KeyF')||env.hit('ArrowUp')) paddle(net?me:0); }
     for(let i=0;i<n;i++){ if(client&&i!==me) { B[i].x+=B[i].v*dt; continue; } updBoat(i,dt); }
     if(net){ sendT-=dt; if(sendT<=0){ sendT=1/15; if(client) net.send({b:pack(me)}); else net.send({B:B.map((b,i)=>pack(i)),T,order}); } }
-    /* 結束：真人都奪標，或第一名奪標後 15 秒 */
+    /* 結束：真人都衝線，或第一名衝線後 15 秒 */
     const humansIdx=[...Array(humans).keys()]; if(host&&!ended&&order.length){ if(endT==null) endT=T+15; const allH=humansIdx.every(i=>B[i].state==='done')||order.length>=n; if((allH&&T>endT-12.5)||T>endT){ if(pv){ for(const b of B){ b.x=0; b.v=0; b.state='race'; b.fin=null; b.combo=0; b.bpm=96; b.nextBeat=T+.5; } order=[]; endT=null; return; } ended=true; if(net) net.send({B:B.map((b,i)=>pack(i)),order,end:1}); setTimeout(finish,0); } }
     const focus=two?(B[0].x+B[1].x)/2:B[pv?0:me].x; cam+=(focus-cam)*Math.min(1,dt*3);
     for(let i=fx.length-1;i>=0;i--){ const f=fx[i]; f.l-=dt; if(f.l<=0){ fx.splice(i,1); continue; } if(f.txt) continue; f.x+=f.vx*dt; f.y+=f.vy*dt; f.vy+=90*dt; }
@@ -128,8 +136,8 @@ function create(env,opts){
     /* 水面 */ const wg=c.createLinearGradient(0,170,0,H); wg.addColorStop(0,shade(S.water,.2)); wg.addColorStop(1,shade(S.water,-.25)); c.fillStyle=wg; c.fillRect(0,170,W,H-170);
     c.strokeStyle='rgba(255,255,255,.18)'; c.lineWidth=1.5; for(let k=0;k<26;k++){ const y=178+k*12,ph=((cam*PX*(.5+k*.03))+k*53)%90; for(let x=-ph;x<W;x+=90){ c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+12,y-3,x+24,y); c.stroke(); } }
     if(S.night){ for(let k=0;k<6;k++){ const x=((k*160-cam*PX*.55)%960+960)%960-80; c.fillStyle='rgba(255,120,60,.18)'; c.fillRect(x,176,14,120); } }
-    /* 終點：旗桿與錦旗（每條道一面） */
-    for(let i=0;i<n;i++){ const y=laneY(i),s=laneS(i),fx0=sx(LEN,i); if(fx0>-60&&fx0<W+60){ c.strokeStyle='#f4f4f4'; c.lineWidth=3*s; c.beginPath(); c.moveTo(fx0+38*s,y-120*s); c.lineTo(fx0+38*s,y+6*s); c.stroke(); c.fillStyle='#ff5d4f'; c.beginPath(); c.arc(fx0+38*s,y+6*s,7*s,0,TAU); c.fill(); const got=order.includes(i); if(!got){ c.fillStyle='#d8262a'; c.beginPath(); c.moveTo(fx0+38*s,y-112*s); c.lineTo(fx0+60*s,y-108*s+Math.sin(t*5)*2); c.lineTo(fx0+56*s,y-90*s); c.lineTo(fx0+38*s,y-94*s); c.closePath(); c.fill(); c.fillStyle='#ffd23f'; c.font='900 '+Math.round(9*s)+'px '+TC; c.textAlign='center'; c.fillText('標',fx0+48*s,y-98*s); } } }
+    /* 終點：每條道一支旗桿 */
+    for(let i=0;i<n;i++){ const y=laneY(i),s=laneS(i),fx0=sx(LEN,i); if(fx0>-60&&fx0<W+60){ c.strokeStyle='#f4f4f4'; c.lineWidth=3*s; c.beginPath(); c.moveTo(fx0+38*s,y-120*s); c.lineTo(fx0+38*s,y+6*s); c.stroke(); c.fillStyle='#ff5d4f'; c.beginPath(); c.arc(fx0+38*s,y+6*s,7*s,0,TAU); c.fill(); { c.fillStyle='#d8262a'; c.beginPath(); c.moveTo(fx0+38*s,y-112*s); c.lineTo(fx0+60*s,y-108*s+Math.sin(t*5)*2); c.lineTo(fx0+56*s,y-90*s); c.lineTo(fx0+38*s,y-94*s); c.closePath(); c.fill(); c.fillStyle='#ffd23f'; c.font='900 '+Math.round(9*s)+'px '+TC; c.textAlign='center'; c.fillText('標',fx0+48*s,y-98*s); } } }
     /* 距離浮標 */ for(let m=50;m<LEN;m+=50){ const x=sx(m,n-1); if(x<-40||x>W+40) continue; c.fillStyle='rgba(255,255,255,.85)'; c.font='900 12px '+TC; c.textAlign='center'; c.fillText(m+' m',x,186); }
     /* 船（遠的先畫） */ for(let i=0;i<n;i++){ const b=B[i],y=laneY(i),s=laneS(i);
       if(i>0){ const ry=(laneY(i-1)+y)/2+8*s; c.fillStyle='rgba(255,255,255,.5)'; for(let x=((-cam*PX)%22+22)%22;x<W;x+=22){ c.fillStyle=(Math.floor((x+cam*PX)/22)%2)?'#ff5d4f':'#fff'; c.beginPath(); c.arc(x,ry,2.6*s,0,TAU); c.fill(); } }
@@ -143,8 +151,7 @@ function create(env,opts){
     if(S.rain){ c.strokeStyle='rgba(220,230,255,.45)'; c.lineWidth=1; c.beginPath(); for(const r of rain){ c.moveTo(r.x,r.y); c.lineTo(r.x-4,r.y+14); } c.stroke(); }
     hud(); }
   function beatBar(i,x0,y0,w,label){ const b=B[i]; c.fillStyle='rgba(10,8,24,.72)'; rr(c,x0,y0,w,52,14); c.fill(); const tx=x0+52,ty=y0+26;
-    if(b.state==='glide'||b.state==='back'){ const d=b.x-LEN,k=clamp((d-GRAB0+8)/(GRAB1-GRAB0+8),0,1); c.fillStyle='#fff'; c.font='900 14px '+TC; c.textAlign='left'; c.fillText(b.state==='back'?'倒退中…再衝一次！':'準備奪標！旗子到綠色時按',x0+14,y0+16); const bw=w-28; c.fillStyle='rgba(255,255,255,.15)'; rr(c,x0+14,y0+28,bw,14,7); c.fill(); const g0=(8)/(GRAB1-GRAB0+8); c.fillStyle='#5fd068'; rr(c,x0+14+bw*g0,y0+28,bw*(1-g0)*.85,14,7); c.fill(); if(b.state==='glide'){ c.fillStyle='#ffd23f'; c.beginPath(); c.arc(x0+14+bw*k,y0+35,9,0,TAU); c.fill(); c.fillStyle='#d8262a'; c.font='900 10px '+TC; c.textAlign='center'; c.fillText('標',x0+14+bw*k,y0+36); } return; }
-    if(b.state==='done'){ c.fillStyle='#ffd23f'; c.font='900 18px '+TC; c.textAlign='center'; c.fillText('🏁 奪標成功！ '+(b.fin!=null?b.fin.toFixed(2)+' 秒':''),x0+w/2,ty); return; }
+    if(b.state==='done'){ c.fillStyle='#ffd23f'; c.font='900 18px '+TC; c.textAlign='center'; c.fillText('🏁 衝過終點！ '+(b.fin!=null?b.fin.toFixed(2)+' 秒':''),x0+w/2,ty); return; }
     /* 鼓點從右邊滑進來 */ c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(tx,ty-2,w-66,4); const sp=230,period=60/b.bpm; for(let k=0;k<6;k++){ const bt=b.nextBeat+k*period-period,x=tx+(bt-T)*sp; if(x<tx-20||x>x0+w-8) continue; const hit=b.hitBeat===Math.round(bt*1000); c.globalAlpha=hit?.25:1; c.fillStyle='#c8202a'; c.beginPath(); c.arc(x,ty,11,0,TAU); c.fill(); c.fillStyle='#f4e0b0'; c.beginPath(); c.arc(x,ty,7,0,TAU); c.fill(); c.globalAlpha=1; }
     const pul=b.beatFx; c.strokeStyle='#fff'; c.lineWidth=3; c.beginPath(); c.arc(tx,ty,15+pul*4,0,TAU); c.stroke(); c.fillStyle='rgba(255,255,255,'+(.15+pul*.3)+')'; c.fill();
     c.fillStyle='#ffd23f'; c.font='900 13px '+TC; c.textAlign='center'; c.fillText(label,x0+26,ty-10); c.fillStyle='#fff'; c.font='900 15px '+TC; c.fillText(b.combo,x0+26,ty+10); c.fillStyle='#cfc8ff'; c.font='700 10px '+TC; c.textAlign='right'; c.fillText('連擊　'+Math.round(b.v*3.6)+' km/h',x0+w-10,y0+12); }
@@ -163,13 +170,13 @@ function stageShow(ctx,w,h,si,t){ const S=STAGES[si]; ctx.save(); ctx.scale(w/W,
 const getT=i=>{ try{ const v=localStorage.getItem('arcade.dragon.t.'+i); return v==null?null:+v; }catch(e){ return null; } },getW=i=>{ try{ return localStorage.getItem('arcade.dragon.w.'+i)==='1'; }catch(e){ return false; } };
 (window.ARCADE_GAMES=window.ARCADE_GAMES||{}).dragon={
   name:'划龍舟大賽',tag:'DRAGON BOAT',color:'#d8262a',online:true,maxPlayers:6,minPlayers:2,bots:true,
-  desc:'跟著鼓聲划槳！鼓點滑到白圈時按下去，打得越準、連擊越多鼓越快，船就越快。衝到終點還要抓準時機「奪標」搶下錦旗才算贏。10 個賽場一場比一場強。',
-  goal:'跟著鼓點按鍵划槳衝到終點，再抓準時機搶到錦旗（奪標），最先奪標的隊伍獲勝。',
-  stages:STAGES.map(s=>s.n),stars:STAGES.map((s,i)=>1+Math.floor(i/2)),stageShow,thumb:(c,w,h,t)=>stageShow(c,w,h,9,t),
-  stageGoal:i=>'「'+STAGES[i].n+'」'+STAGES[i].len+' 公尺、'+STAGES[i].boats+' 艘船：跟著鼓點划槳，到終點抓準時機奪標。',
+  desc:'跟著鼓聲划槳！鼓點滑到白圈時按下去，打得越準、連擊越多鼓越快，船就越快。最先衝過終點的隊伍獲勝。200 個賽場一場比一場強。',
+  goal:'跟著鼓點按鍵划槳，最先衝過終點的隊伍獲勝。',
+  stages:STAGES.map(s=>s.n),stars:STAGES.map((s,i)=>i<10?1+Math.floor(i/2):Math.min(5,2+Math.floor(i/40))),stageShow,thumb:(c,w,h,t)=>stageShow(c,w,h,9,t),
+  stageGoal:i=>'「'+STAGES[i].n+'」'+STAGES[i].len+' 公尺、'+STAGES[i].boats+' 艘船：跟著鼓點划槳，最先衝過終點就贏。',
   modes:[{id:'1p',label:'單人'},{id:'2p',label:'雙人',kb:true}],
-  help:[['空白鍵','鼓點滑到白圈時按下去划槳'],['終點','旗子進到綠色區時按空白鍵奪標'],['雙人','1P 按 F、2P 按 J']],
-  touchHelp:[['划','鼓點滑到白圈時按下去'],['終點','旗子到綠色區時按「划」奪標']],
+  help:[['空白鍵','鼓點滑到白圈時按下去划槳'],['雙人','1P 按 F、2P 按 J']],
+  touchHelp:[['划','鼓點滑到白圈時按下去']],
   touch:{left:[],right:[{l:'划',c:'KeyJ',act:true,big:true}]},
   looks:[{key:'team',label:'隊伍',opts:TEAMS.map((tm,k)=>({id:String(k),label:tm.n}))}],
   preview:(ctx,w,h,L,t)=>{ ctx.fillStyle='#8ad0ff'; ctx.fillRect(0,0,w,h); ctx.fillStyle='#2a8aa8'; ctx.fillRect(0,h*.55,w,h*.45); const k=L&&L.team!=null?+L.team:0; ctx.save(); ctx.scale(w/W,h/H); boat(ctx,W/2,H*.68,1.9,TEAMS[k],t,{stroke:(t*1.4)%1,beat:(t*1.4)%1<.15?1:0,crew:shade(TEAMS[k].c,.55)}); ctx.restore(); },

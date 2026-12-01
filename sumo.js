@@ -1,4 +1,4 @@
-// 土俵推推王：Q 版相撲一對一，把對手推出土俵就贏一番，先贏 2 番獲勝。
+// 肚肚相撲（原名土俵推推王）：Q 版相撲一對一，把對手推出土俵就贏一番，先贏 2 番獲勝。
 // 操作只有三種：← → 前進後退（貼著對手往前就是推）、推手（連按往前推）、閃身（對手衝過來時閃開，讓他自己衝出去）。
 // 連線時房主負責運算（左邊力士），加入的人是右邊，只送出按鍵。
 (function(){
@@ -11,7 +11,12 @@ function shade(hex,k){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255
 const OPP=[['豆福山','#7ac74f'],['春風丸','#ff9ec2'],['鐵板山','#8a96a8'],['大太鼓','#d8a040'],['雪見川','#9adcff'],['金剛岳','#c8a2ff'],['雷鳴丸','#ffd23f'],['千年杉','#4a9a5a'],['黑潮海','#2a4a8a'],['天空山','#e8e8f0']];
 const STAGES=OPP.map(([n,c],i)=>{ const k=i/9; return {name:n,opp:n,col:c,stars:1+Math.round(k*4),
   pow:.66+.56*k,mass:.86+.5*k,spd:.78+.38*k,thr:1.25-.85*k,dodge:i<2?0:.12+.45*k,react:.42-.3*k,big:1+.18*k}; });
-const TIPS=['動作慢、推力小，練習用。','會一直往前推，記得連按推手。','身體很硬，正面推不太動。','體重重，慢慢把他推到邊邊。','腳步快，會突然往前衝。','推力很大，被推到邊邊時試試閃身。','推手又快又密，別一直站著挨打。','又高又重，要靠連續推手。','會閃身！別在土俵邊緣猛衝。','最強的橫綱：推力、體重、閃身都一流。'];
+/* 第 11～200 關：固定種子產生四股名，越後面推力、體重、速度、出手頻率、閃身都再往上加 */
+(function(){ const PW_=.3,MS_=.3,A='朝若琴栃北旭高豐玉千明青霧嵐岩龍鶴櫻松竹梅虎獅鷹熊浪峰星月光嶽'.split(''),Z=['之山','ノ海','丸','岳','錦','嶺','風','國','波','之花','富士','乃里','龍','力','翔'],r=(()=>{ let a=777; return ()=>{ a=(a*1103515245+12345)&0x7fffffff; return a/0x7fffffff; }; })(),used=new Set(STAGES.map(s=>s.name)),COLS=['#7ac74f','#ff9ec2','#8a96a8','#d8a040','#9adcff','#c8a2ff','#ffd23f','#4a9a5a','#2a4a8a','#e8e8f0','#ff8a4a','#a84a8a','#4ac8b8','#c84a4a','#6a6a9a'];
+  while(STAGES.length<200){ const n=A[Math.floor(r()*A.length)]+Z[Math.floor(r()*Z.length)]; if(used.has(n)) continue; used.add(n); const i=STAGES.length,e=(i-10)/189;
+    STAGES.push({name:n,opp:n,col:COLS[Math.floor(r()*COLS.length)],stars:Math.min(5,3+Math.floor(i/60)),pow:1.22+PW_*e,mass:1.36+MS_*e,spd:1.16+.22*e,thr:Math.max(.2,.4-.2*e),dodge:Math.min(.9,.57+.3*e),react:.12,big:Math.min(1.3,1.18+.12*e)}); } })();
+const TIPS0=['動作慢、推力小，練習用。','會一直往前推，記得連按推手。','身體很硬，正面推不太動。','體重重，慢慢把他推到邊邊。','腳步快，會突然往前衝。','推力很大，被推到邊邊時試試閃身。','推手又快又密，別一直站著挨打。','又高又重，要靠連續推手。','會閃身！別在土俵邊緣猛衝。','最強的橫綱：推力、體重、閃身都一流。'];
+const TIPS=STAGES.map((S,i)=>TIPS0[i]||(['推力很大，貼身時要連按推手。','體重很重，先逼到邊邊再一口氣推。','腳步很快，小心他突然衝過來。','很會閃身，別在土俵邊緣猛衝。','出手又快又密，被推時往前頂住。'][i%5]));
 const hasWin=i=>{ try{ return localStorage.getItem('arcade.sumo.w.'+i)==='1'; }catch(e){ return false; } };
 const recWin=i=>{ try{ localStorage.setItem('arcade.sumo.w.'+i,'1'); }catch(e){} };
 
@@ -110,7 +115,7 @@ function create(env,opts){
     if(p.n===1){ const o={dx:rin.dx,push:rin.push,dodge:rin.dodge}; rin.push=rin.dodge=false; return o; }
     return {dx:(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),push:env.hit('KeyJ')||env.hit('Space'),dodge:env.hit('KeyK')}; }
   // 電腦：靠近、貼身時一邊頂一邊推手；自己快被推出去時，會閃身或拚命推手
-  function aiIn(p){ const o=P[1-p.n],dir=Math.sign(o.x-p.x)||p.face,gap=Math.abs(o.x-p.x),S=pv?STAGES[Math.min(9,si+2)]:ST,edge=dir>0?p.x-RL:RR-p.x;
+  function aiIn(p){ const o=P[1-p.n],dir=Math.sign(o.x-p.x)||p.face,gap=Math.abs(o.x-p.x),S=pv?STAGES[Math.min(STAGES.length-1,si+2)]:ST,edge=dir>0?p.x-RL:RR-p.x;
     p.ait-=1/60; let push=false,dodge=false;
     if(p.ait<=0){ p.ait=S.thr*(.6+Math.random()*.8); push=gap<CD+40; }
     if(edge<70&&gap<CD+30&&o.vx*-dir>60&&p.dcd<=0&&Math.random()<S.dodge*.06) dodge=true;
@@ -209,8 +214,8 @@ function stageShow(ctx,w,h,si,t){ const S=STAGES[si]; ctx.save(); ctx.scale(w/W,
   ctx.font='900 22px '+TC; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#14122b'; ctx.strokeText('對手：'+S.opp,W/2,52); ctx.fillStyle='#ffd23f'; ctx.fillText('對手：'+S.opp,W/2,52); ctx.restore(); }
 function preview(ctx,w,h,L,t){ const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,'#3a2030'); g.addColorStop(1,'#1a0e0a'); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
   const s=h/260; ctx.save(); ctx.translate(w/2,h*.92); ctx.scale(s,s); rikishi(ctx,0,0,1,(L&&L.color)||'#c8202a',Math.sin(t*1.5)>0?'stomp':'idle',t); ctx.restore(); }
-(window.ARCADE_GAMES=window.ARCADE_GAMES||{}).sumo={name:'土俵推推王',tag:'SUMO PUSH',color:'#c8202a',online:true,maxPlayers:2,
-  desc:'Q 版相撲一對一！貼著對手往前頂、連按推手把他推出土俵，被逼到邊邊時閃身讓對手自己衝出去。先贏 2 番獲勝，10 位力士一位比一位強。',
+(window.ARCADE_GAMES=window.ARCADE_GAMES||{}).sumo={name:'肚肚相撲',tag:'SUMO PUSH',color:'#c8202a',online:true,maxPlayers:2,
+  desc:'Q 版相撲一對一！貼著對手往前頂、連按推手把他推出土俵，被逼到邊邊時閃身讓對手自己衝出去。先贏 2 番獲勝，200 位力士一位比一位強。',
   goal:'把對手推出土俵（踩出草繩外）就贏一番，先贏 2 番的獲勝。',
   stages:STAGES.map(s=>s.name),stars:STAGES.map(s=>s.stars),
   stageGoal:i=>'對手「'+STAGES[i].opp+'」：'+TIPS[i]+' 把他推出土俵就贏一番，先贏 2 番。',
