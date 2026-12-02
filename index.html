@@ -262,6 +262,76 @@ body.padswap #pad{flex-direction:row-reverse} /* 方向鍵放右邊 */
 .turn{display:none;color:var(--yellow)!important;font-weight:700}
 @media (orientation:portrait){body.touch .turn{display:block}}
 @media (prefers-reduced-motion:reduce){.coin b{animation:none}.cart{transition:none}}
+/* ---------- 質感版：每款遊戲共用的開始畫面、暫停、結算、設定視窗和上方列（只改外觀，不動排版） ---------- */
+:root{--g1:#fff0b8;--g2:#f2c25a;--g3:#a8711e;--g4:#5c3a0c;--gline:rgba(255,214,140,.16);--well:rgba(6,5,18,.38)}
+#ov,#modal{background:radial-gradient(120% 95% at 50% 28%,rgba(30,26,66,.8),rgba(5,4,14,.94))}
+.card{border:2px solid transparent;border-radius:18px;
+  background:radial-gradient(90% 160px at 50% 0,rgba(255,226,160,.09),rgba(255,226,160,0)) padding-box,
+    linear-gradient(180deg,#26224e,var(--panel) 220px) padding-box,
+    linear-gradient(155deg,var(--g1),var(--g2) 28%,var(--g3) 55%,var(--g2) 80%,var(--g1)) border-box;
+  box-shadow:0 0 0 1px rgba(0,0,0,.55),0 24px 56px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,226,160,.14),inset 0 1px 0 rgba(255,255,255,.16)}
+.card h3{color:var(--yellow);letter-spacing:.06em;text-shadow:0 2px 0 #3a2200,0 3px 0 #0b0a1c,0 0 18px rgba(255,190,60,.35)}
+.card h3::before,.card h3::after{content:'';display:inline-block;vertical-align:middle;width:clamp(18px,7vw,54px);height:2px;margin:0 .45em .12em;border-radius:2px;
+  background:linear-gradient(90deg,rgba(242,194,90,0),var(--g2));box-shadow:none}
+.card h3::after{background:linear-gradient(270deg,rgba(242,194,90,0),var(--g2))}
+/* 區塊標題：前面一顆金色菱形 */
+.lkhead{display:flex;align-items:center;gap:8px;color:#ffd968;letter-spacing:.04em;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.lkhead::before{content:'';flex:none;width:7px;height:7px;transform:rotate(45deg);border-radius:1px;background:linear-gradient(135deg,var(--g1),var(--g3));box-shadow:0 0 6px rgba(255,200,80,.55)}
+.lklist>.lkrow,.lklist>.lkhead{border-top-color:var(--gline)}
+.lkhead~.lkf{border-top-color:var(--gline)}
+/* 示意圖：細金框＋內陰影 */
+.card .lk{border:2px solid #0b0a1c;border-radius:12px;box-shadow:0 0 0 1px rgba(255,214,140,.38),0 10px 22px rgba(0,0,0,.5)}
+#demoBox.lk{border-radius:12px}
+/* 說明、操作、設定：放在淺淺的凹槽裡 */
+.sgSplit .sgGoal,.sgSplit #sgHelp{background:var(--well);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.sgSplit #sgHelp .help{margin:2px 0}
+.foldBody{background:var(--well);border:1px solid rgba(255,255,255,.06);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.sgInfo{background:linear-gradient(180deg,rgba(255,214,120,.12),rgba(255,214,120,.04));border:1px solid rgba(255,214,140,.28);border-radius:12px;padding:6px 12px}
+.sgInfo small{color:var(--dim)}
+.card .sgInfo{color:#ffe9b0}
+.card,.card *{scrollbar-color:rgba(242,194,90,.55) rgba(0,0,0,.18)}
+/* 選項小按鈕（關卡、賽制、玩法） */
+.chip{background:linear-gradient(180deg,#2e2a5c,#1a1736);border:1px solid rgba(255,255,255,.14);box-shadow:0 2px 0 #0b0a1c,inset 0 1px 0 rgba(255,255,255,.1);transition:border-color .15s,transform .1s}
+.chip:hover{border-color:rgba(255,214,140,.6)}
+.chip:active{transform:translateY(1px)}
+.chip.sel{background:linear-gradient(180deg,#fff0b0,#f6c544 55%,#e3a128);border-color:#6a4410;color:#2a1600;box-shadow:0 2px 0 #6a4410,0 0 12px rgba(255,200,70,.35),inset 0 1px 0 rgba(255,255,255,.75)}
+.chip.sel small{color:#5a3a00}
+/* 關卡數字格 */
+.sg{background:linear-gradient(180deg,#2c2858,#191634);border:1px solid rgba(255,255,255,.13);box-shadow:0 2px 0 #0b0a1c,inset 0 1px 0 rgba(255,255,255,.09);transition:border-color .15s}
+.sg:hover{border-color:rgba(255,214,140,.6)}
+.sg.done{background:linear-gradient(180deg,#3a8a58,#1f5236);border-color:#5cb47c;box-shadow:0 2px 0 #0e2a1a,inset 0 1px 0 rgba(255,255,255,.22)}
+.sg.sel{background:linear-gradient(180deg,#fff0b0,#f6c544 55%,#e3a128);border-color:#6a4410;color:#2a1600;box-shadow:0 2px 0 #6a4410,0 0 12px rgba(255,200,70,.45),inset 0 1px 0 rgba(255,255,255,.75)}
+.lkhead.fold .arr{background:linear-gradient(180deg,#2e2a5c,#1a1736);border:1px solid rgba(255,214,140,.4)}
+/* 按鈕：有厚度、亮面 */
+.btn{background:linear-gradient(180deg,#3d3878,#272351);border:1px solid rgba(255,214,140,.28);border-radius:10px;
+  box-shadow:0 3px 0 #0b0a1c,0 5px 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.16);transition:transform .08s,filter .15s}
+.btn:hover{background:linear-gradient(180deg,#4a4490,#2f2a62);border-color:rgba(255,214,140,.55)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0a1c,inset 0 1px 0 rgba(255,255,255,.12)}
+.btn.main{background:linear-gradient(180deg,#fff2b8 0%,#ffd84a 42%,#f0a826 100%);color:#2a1600;border:1px solid #7a4c0e;border-radius:12px;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);box-shadow:0 4px 0 #8a5610,0 8px 18px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(160,90,0,.35)}
+.btn.main:hover{filter:brightness(1.06)}
+.btn.main:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5610,0 3px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+.btn:disabled{filter:grayscale(.75) brightness(.8);cursor:not-allowed;transform:none}
+.lockNote{background:rgba(255,200,60,.1);border:1px dashed rgba(255,214,140,.45);border-radius:10px;padding:4px 10px}
+/* 上方列 */
+.bar{background:linear-gradient(180deg,#2a2654,#1c193d);border-bottom:0;box-shadow:0 1px 0 rgba(255,214,140,.35),0 3px 0 #0b0a1c,0 6px 14px rgba(0,0,0,.35);position:relative;z-index:6}
+.bar h2{color:#ffe7a0;letter-spacing:.04em;text-shadow:0 2px 0 #0b0a1c}
+/* 按鍵說明、輸入框、下拉選單 */
+kbd{background:linear-gradient(180deg,#2e2a5c,#16132e);border:1px solid rgba(255,255,255,.2);border-bottom:3px solid #0b0a1c;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#pName,#nName,#nCode,.lktext{border-radius:10px;border:1px solid rgba(255,214,140,.35);background:#0f0d24;box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+.lksel{border-radius:10px;border:1px solid rgba(255,214,140,.6);background:linear-gradient(180deg,#221e48,#120f2a);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.who li{background:linear-gradient(180deg,#2a2654,#17142f);border:1px solid rgba(255,255,255,.14);border-radius:8px}
+.who li.me{border-color:var(--g2)}
+.pod i{border-radius:8px 8px 0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+/* 手機觸控按鈕 */
+.tb{background:radial-gradient(circle at 50% 30%,#46408a,#231f4c 70%);border:2px solid #0b0a1c;box-shadow:0 4px 0 #0b0a1c,inset 0 2px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,214,140,.25)}
+.tb.on{background:radial-gradient(circle at 50% 30%,#fff2b8,#f0b030 75%)}
+.tb.act{background:radial-gradient(circle at 50% 30%,#ffb0c8,#ff5d8f 75%)}
+.dpad{background:radial-gradient(circle at 50% 35%,#3e3880,#1f1b45 72%);box-shadow:0 4px 0 #0b0a1c,inset 0 2px 0 rgba(255,255,255,.15),inset 0 0 0 1px rgba(255,214,140,.22)}
+#pad{background:linear-gradient(180deg,#1c193d,#2a2654);border-top:0;box-shadow:0 -1px 0 rgba(255,214,140,.3),0 -3px 0 #0b0a1c}
+@media (max-width:720px) and (orientation:portrait){ .sgSplit .lkL{background:#24204c;border-radius:14px} }
+@media (prefers-reduced-motion:reduce){.chip,.sg,.btn{transition:none}}
+@media (orientation:landscape) and (max-height:540px){ body.touch.playing #pad{background:none;box-shadow:none} }
 </style>
 
 <div id="hub">
@@ -298,7 +368,7 @@ body.padswap #pad{flex-direction:row-reverse} /* 方向鍵放右邊 */
 <div id="modal" hidden><div class="card" id="mcard"></div></div>
 
 <script>
-window.ARCADE_V=437; // 每次改版加一
+window.ARCADE_V=438; // 每次改版加一
 (function(){ var q=/github\.io$/.test(location.hostname)?'?v='+window.ARCADE_V:'';
   document.write(['stairs','kart','bomb','volley','crowd3d','moba3d','moba','mobagame','dodge3d','dodge','soccer3d','soccer','bowl3d','bowl','baseball3d','baseball','purple','rummy','mahjong','meow','rainbow','poker','dice','deliver3d','deliver','chess','qi','racer','brawl','bball3d','bball','h3d','golf3d','golf','pool3d','pool','blocks','drum','dance','tower','jelly','rich','space','royale','draw','wolf','passbomb','bubble','claw','tank','dash','spin','night','chase3d','chase','sumo','sky','boxing','ace','classic','hide','spy','sling','room','boomcode','tug','truth','charades','dial','mission','relay','bluff','party','gems','chair','tacit','piano','stroke','dragon','badminton','cook','fish','pickleball','tennis','pingpong','racket','uikit','fruit','mow','ctower','farm'].map(function(n){ return '<script src="'+n+'.js'+q+'"><\/script>'; }).join('')); })();
 </script>
