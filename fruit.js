@@ -203,22 +203,22 @@ function create(env,opts){
       else if(f.k==='txt'){ c.globalAlpha=a; c.font='900 18px '+TC; c.textAlign='center'; c.textBaseline='middle'; c.lineWidth=4; c.strokeStyle='#3a1a0a'; c.strokeText(f.txt,f.x,f.y-f.t*40); c.fillStyle=f.col; c.fillText(f.txt,f.x,f.y-f.t*40); c.globalAlpha=1; } }
     c.restore();
     // 左：水果進化表
-    panel(c,30,118,150,322); c.fillStyle='#ffd23f'; c.font='900 14px '+TC; c.textAlign='center'; c.textBaseline='middle'; c.fillText('合成順序',105,134);
-    FR.forEach((F,i)=>{ const col=i%2,row=Math.floor(i/2),x=72+col*66,y=164+row*48,s=Math.min(1,17/F.r); c.save(); c.globalAlpha=seen.has(i)||i<=L.maxT?1:.35; drawFruit(c,i,x,y+(i===8?4:0),F.r,0,s); c.restore(); c.fillStyle=seen.has(i)?'#fff':'#a8a0b8'; c.font='700 10px '+TC; c.fillText(F.n,x,y+22); });
+    panel(c,30,118,150,322); c.fillStyle='#ffd23f'; c.font='900 14px '+TC; c.textAlign='center'; c.textBaseline='middle'; c.fillText('合成順序',105,136); window.ARCADE_UI.divider(c,46,164,150,'wood');
+    FR.forEach((F,i)=>{ const col=i%2,row=Math.floor(i/2),x=72+col*66,y=170+row*47,s=Math.min(1,15/F.r); c.save(); c.globalAlpha=seen.has(i)||i<=L.maxT?1:.35; drawFruit(c,i,x,y+(i===8?4:0),F.r,0,s); c.restore(); c.fillStyle=seen.has(i)?'#fff':'#a8a0b8'; c.font='700 10px '+TC; c.fillText(F.n,x,y+23); });
     // 右：目標、分數、下一顆
-    panel(c,620,74,152,206); c.textAlign='center'; c.fillStyle='#ffd23f'; c.font='900 14px '+TC; c.fillText(L.name,696,92,140); c.fillStyle='#fff'; c.font='700 12px '+TC; c.fillText(goalText(L),696,112,140);
-    const [pa,pb]=progress(); if(L.goal.type==='score'){ c.fillStyle='rgba(255,255,255,.15)'; rr(c,634,124,124,10,5); c.fill(); c.fillStyle='#86dc4f'; rr(c,634,124,124*clamp(pa/pb,0,1),10,5); c.fill(); c.fillStyle='#cfd2e8'; c.font='700 11px '+TC; c.fillText(pa+' / '+pb,696,144); }
+    panel(c,620,74,152,216); c.textAlign='center'; c.fillStyle='#ffd23f'; c.font='900 14px '+TC; c.fillText(L.name,696,93,130); c.fillStyle='#fff'; c.font='700 12px '+TC; c.fillText(goalText(L),696,112,140);
+    const [pa,pb]=progress(); if(L.goal.type==='score'){ window.ARCADE_UI.bar(c,636,123,120,12,pa/pb,'#7ad04a'); c.fillStyle='#cfd2e8'; c.font='700 11px '+TC; c.fillText(pa+' / '+pb,696,144); }
     else { const s=Math.min(1,20/FR[pb].r); drawFruit(c,pb,696,140,FR[pb].r,0,s); c.fillStyle=pa>=pb?'#86dc4f':'#cfd2e8'; c.font='700 11px '+TC; c.fillText(pa>=pb?'完成！':'目前最大：'+FR[pa].n,696,166); }
-    c.fillStyle='#fff'; c.font='900 24px '+TC; c.fillText(Wd.score,696,190); c.fillStyle='#cfd2e8'; c.font='700 11px '+TC; c.fillText('分數・已丟 '+drops+' 顆',696,210);
-    c.fillStyle='#ffd23f'; c.font='900 12px '+TC; c.fillText('下一顆',696,232); drawFruit(c,nxt,696,258,FR[nxt].r,0,Math.min(1,16/FR[nxt].r));
-    if(overT>0&&!ended){ c.fillStyle='rgba(200,20,30,.85)'; rr(c,W/2-120,LINE-64,240,30,15); c.fill(); c.fillStyle='#fff'; c.font='900 15px '+TC; c.fillText('快滿出來了！ '+Math.max(0,2.6-overT).toFixed(1),W/2,LINE-49); }
-    if(newT){ const a=Math.min(1,newT.time*4,(2-newT.time)*3); c.globalAlpha=a; c.fillStyle='rgba(20,12,4,.8)'; rr(c,W/2-120,190,240,52,16); c.fill(); c.fillStyle='#ffd23f'; c.font='900 20px '+TC; c.fillText('合出「'+FR[newT.t].n+'」！',W/2,216); c.globalAlpha=1; }
-    if(winT>=0){ c.fillStyle='rgba(20,12,4,.78)'; rr(c,W/2-150,200,300,64,18); c.fill(); c.fillStyle='#86dc4f'; c.font='900 30px '+TC; c.fillText('目標達成！',W/2,232); }
-    if(introT>0){ c.fillStyle='rgba(20,12,4,.86)'; rr(c,W/2-220,180,440,96,18); c.fill(); c.fillStyle='#ffd23f'; c.font='900 26px '+TC; c.fillText('第 '+(si+1)+' 關　'+L.name,W/2,212); c.fillStyle='#fff'; c.font='700 16px '+TC; c.fillText('目標：'+goalText(L)+(L.stones?'（石頭旁合成可以敲碎石頭）':''),W/2,248,420); }
-    else if(drops===0&&!ended){ const tch=document.body.classList.contains('touch'); c.fillStyle='rgba(20,12,4,.72)'; rr(c,W/2-170,H-34,340,26,13); c.fill(); c.fillStyle='#fff'; c.font='700 13px '+TC; c.fillText(tch?'手指左右拖，放開就丟下水果':'← → 移動，空白鍵丟下（也可以用滑鼠點）',W/2,H-21); } }
+    window.ARCADE_UI.divider(c,636,756,172,'wood'); c.fillStyle='#fff'; c.font='900 24px '+TC; c.fillText(Wd.score,696,192); c.fillStyle='#cfd2e8'; c.font='700 11px '+TC; c.fillText('分數・已丟 '+drops+' 顆',696,210);
+    c.fillStyle='rgba(0,0,0,.28)'; c.beginPath(); c.arc(696,262,20,0,TAU); c.fill(); c.strokeStyle='rgba(255,220,160,.3)'; c.lineWidth=1; c.stroke(); c.fillStyle='#ffd23f'; c.font='900 12px '+TC; c.fillText('下一顆',696,228); drawFruit(c,nxt,696,262,FR[nxt].r,0,Math.min(1,16/FR[nxt].r));
+    if(overT>0&&!ended){ window.ARCADE_UI.chip(c,W/2-122,LINE-65,244,32,'red'); c.fillStyle='#fff'; c.font='900 15px '+TC; c.fillText('快滿出來了！ '+Math.max(0,2.6-overT).toFixed(1),W/2,LINE-49); }
+    if(newT){ const a=Math.min(1,newT.time*4,(2-newT.time)*3); c.globalAlpha=a; window.ARCADE_UI.ribbon(c,W/2,188,240,56,'wood'); drawFruit(c,newT.t,W/2-84,216,FR[newT.t].r,0,Math.min(1,16/FR[newT.t].r)); c.globalAlpha=a; c.fillStyle='#ffd23f'; c.font='900 20px '+TC; c.fillText('合出「'+FR[newT.t].n+'」！',W/2+14,216); c.globalAlpha=1; }
+    if(winT>=0){ window.ARCADE_UI.ribbon(c,W/2,198,300,68,'wood'); window.ARCADE_UI.text(c,'目標達成！',W/2,232,'900 30px '+TC,'#9ae86a'); }
+    if(introT>0){ window.ARCADE_UI.ribbon(c,W/2,176,460,104,'wood'); window.ARCADE_UI.text(c,'第 '+(si+1)+' 關　'+L.name,W/2,210,'900 26px '+TC,'#ffd23f'); window.ARCADE_UI.divider(c,W/2-150,W/2+150,230,'wood'); c.fillStyle='#fff'; c.font='700 16px '+TC; c.fillText('目標：'+goalText(L)+(L.stones?'（石頭旁合成可以敲碎石頭）':''),W/2,252,420); }
+    else if(drops===0&&!ended){ const tch=document.body.classList.contains('touch'); window.ARCADE_UI.chip(c,W/2-172,H-36,344,28,'wood'); c.fillStyle='#fff'; c.font='700 13px '+TC; c.fillText(tch?'手指左右拖，放開就丟下水果':'← → 移動，空白鍵丟下（也可以用滑鼠點）',W/2,H-21); } }
   return {update,draw,destroy(){ canvas.removeEventListener('pointerdown',pd); canvas.removeEventListener('pointermove',pm); window.removeEventListener('pointerup',pu); },_dbg:{L,Wd,drop,setX:x=>dropX=x,get cur(){ return cur; },get drops(){ return drops; },get ended(){ return ended; },get overT(){ return overT; }}};
 }
-function panel(c,x,y,w,h){ c.fillStyle='rgba(28,16,8,.88)'; rr(c,x,y,w,h,14); c.fill(); c.strokeStyle='rgba(255,220,160,.35)'; c.lineWidth=1.5; c.stroke(); }
+function panel(c,x,y,w,h){ window.ARCADE_UI.panel(c,x,y,w,h,'wood'); }
 function drawHand(c,x,y,t){ // 戴手套的手抓著水果
   c.save(); c.translate(x,y+Math.sin(t*3)*1.5); const g=c.createLinearGradient(-14,-30,14,0); g.addColorStop(0,'#fff4e4'); g.addColorStop(1,'#e8c8a8'); c.fillStyle=g; c.strokeStyle='#8a6448'; c.lineWidth=1.4; rr(c,-9,-40,18,26,6); c.fill(); c.stroke(); c.fillStyle='#2a8ad8'; rr(c,-11,-46,22,10,4); c.fill(); for(let i=-1;i<=1;i++){ c.fillStyle='#f4dcc0'; rr(c,i*7-3,-16,6,12,3); c.fill(); c.stroke(); } c.restore(); }
 
@@ -226,7 +226,7 @@ function stageShow(c,w,h,si,t){ const L=levelOf(si),R=mul(L.seed+1),Wd=World(L,m
   const fill=[]; let y=FLOOR; for(let row=0;row<4;row++){ let x=Wd.bx0+6; while(x<Wd.bx1-20){ const k=Math.floor(R()*Math.min(9,4+row*1.5+L.k*3)); const r=FR[k].r; if(x+2*r>Wd.bx1) break; fill.push([k,x+r,y-r-Math.abs(Math.sin(x))*4,r]); x+=2*r-2; } y-=60; if(y<LINE+80) break; }
   for(const b of Wd.B) drawStone(c,b.x,b.y,b.r,b.a,false); for(const [k,x,yy,r] of fill) drawFruit(c,k,x,yy+Math.sin(t*2+x)*.6,r,Math.sin(x)*.4,1);
   const fk=Math.floor(t*.7)%5,fy=DROPY+((t*160)%260); drawFruit(c,fk,W/2+Math.sin(t)*60,Math.min(fy,LINE+20),FR[fk].r,t,1); crateFront(c,Wd.bx0,Wd.bx1,L.place.tm==='night');
-  c.fillStyle='rgba(20,12,4,.78)'; rr(c,W/2-230,62,460,40,14); c.fill(); c.fillStyle='#ffd23f'; c.font='900 19px '+TC; c.textAlign='center'; c.textBaseline='middle'; c.fillText(L.name+'：'+goalText(L),W/2,82,440); c.restore(); }
+  window.ARCADE_UI.ribbon(c,W/2,60,470,44,'wood'); c.fillStyle='#ffd23f'; c.font='900 19px '+TC; c.textAlign='center'; c.textBaseline='middle'; c.fillText(L.name+'：'+goalText(L),W/2,82,430); c.restore(); }
 function thumb(c,w,h,t){ stageShow(c,w,h,6,t); c.save(); c.scale(w/W,h/H); c.font='900 60px '+TC; c.textAlign='center'; c.textBaseline='middle'; c.lineWidth=12; c.strokeStyle='#6a1a0a'; c.strokeText('水果疊疊合',W/2,210); c.fillStyle='#fff4d8'; c.fillText('水果疊疊合',W/2,210); c.restore(); }
 
 (window.ARCADE_GAMES=window.ARCADE_GAMES||{}).fruit={
