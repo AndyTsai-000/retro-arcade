@@ -332,6 +332,40 @@ kbd{background:linear-gradient(180deg,#2e2a5c,#16132e);border:1px solid rgba(255
 @media (max-width:720px) and (orientation:portrait){ .sgSplit .lkL{background:#24204c;border-radius:14px} }
 @media (prefers-reduced-motion:reduce){.chip,.sg,.btn{transition:none}}
 @media (orientation:landscape) and (max-height:540px){ body.touch.playing #pad{background:none;box-shadow:none} }
+/* ---------- 質感版：大廳（只改外觀，不動排版） ---------- */
+body{background-color:var(--ink);background-image:radial-gradient(120% 60% at 50% -10%,rgba(255,200,90,.10),rgba(255,200,90,0) 60%),radial-gradient(80% 50% at 100% 0,rgba(120,90,255,.10),rgba(0,0,0,0) 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 4px)}
+h1{background:linear-gradient(180deg,#fff6cc 0%,#ffd84a 45%,#f0a020 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+  filter:drop-shadow(0 3px 0 #6a3a00) drop-shadow(0 6px 0 #0b0a1c) drop-shadow(0 0 22px rgba(255,190,60,.3))}
+.mast::after{content:'';display:block;height:2px;max-width:420px;margin-top:4px;border-radius:2px;background:linear-gradient(90deg,var(--g2),rgba(242,194,90,0))}
+.coin{color:#9ae8e6;text-shadow:0 0 8px rgba(61,219,217,.45)}
+.mast p{color:#c4bee6}
+.me{background:linear-gradient(180deg,#fff0b0,#f6c544 55%,#e3a128);color:#2a1600;border:1px solid #6a4410;border-radius:999px;padding:4px 14px}
+#hubName{box-shadow:0 3px 0 #6a4410,0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+/* 分類列 */
+.cats{background:linear-gradient(180deg,#15132d,#14122b)}
+.cats button{background:linear-gradient(180deg,#2e2a5c,#1a1736);border:1px solid rgba(255,255,255,.14);box-shadow:0 3px 0 #0b0a1c,inset 0 1px 0 rgba(255,255,255,.1);transition:border-color .15s,transform .1s}
+.cats button:hover{border-color:rgba(255,214,140,.6)}
+.cats button:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0a1c}
+.cats button.on{background:linear-gradient(180deg,#fff0b0,#f6c544 55%,#e3a128);border-color:#6a4410;color:#2a1600;box-shadow:0 3px 0 #6a4410,0 0 14px rgba(255,200,70,.35),inset 0 1px 0 rgba(255,255,255,.75)}
+.cats button.on span{color:#6a4410}
+.pager button{background:linear-gradient(180deg,#2e2a5c,#1a1736);border:1px solid rgba(255,255,255,.14);box-shadow:0 3px 0 #0b0a1c,inset 0 1px 0 rgba(255,255,255,.1)}
+.pager button.on{background:linear-gradient(180deg,#fff0b0,#f6c544 55%,#e3a128);border-color:#6a4410;color:#2a1600;box-shadow:0 3px 0 #6a4410,0 0 12px rgba(255,200,70,.35),inset 0 1px 0 rgba(255,255,255,.75)}
+/* 遊戲卡帶 */
+.cart{border:2px solid transparent;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#27234f,#1c1940) padding-box,linear-gradient(155deg,var(--g1),var(--g2) 28%,var(--g3) 55%,var(--g2) 80%,var(--g1)) border-box;
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 12px 26px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s}
+.cart:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 18px 34px rgba(0,0,0,.55),0 0 22px rgba(255,200,80,.22)}
+.cart:active{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 8px 18px rgba(0,0,0,.45)}
+@media (min-width:820px){.cart{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 10px 22px rgba(0,0,0,.45)}}
+.cart .tab{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 70%),var(--c);color:#14122b;text-shadow:0 1px 0 rgba(255,255,255,.4);box-shadow:inset 0 -1px 0 rgba(0,0,0,.35)}
+.cart canvas{border-block:0;box-shadow:0 1px 0 rgba(255,214,140,.35)}
+.cart h2{color:#fff3d0;text-shadow:0 2px 0 #0b0a1c}
+.cart .desc{color:#b9b3df}
+.cart .go{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),var(--c);border:1px solid rgba(0,0,0,.55);border-radius:10px;color:#14122b;
+  box-shadow:0 3px 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .1s}
+.cart:hover .go{transform:translateY(-1px)}
+.note{border-top:1px solid var(--gline);padding-top:12px}
+@media (prefers-reduced-motion:reduce){.cats button{transition:none}}
 </style>
 
 <div id="hub">
@@ -368,7 +402,7 @@ kbd{background:linear-gradient(180deg,#2e2a5c,#16132e);border:1px solid rgba(255
 <div id="modal" hidden><div class="card" id="mcard"></div></div>
 
 <script>
-window.ARCADE_V=438; // 每次改版加一
+window.ARCADE_V=439; // 每次改版加一
 (function(){ var q=/github\.io$/.test(location.hostname)?'?v='+window.ARCADE_V:'';
   document.write(['stairs','kart','bomb','volley','crowd3d','moba3d','moba','mobagame','dodge3d','dodge','soccer3d','soccer','bowl3d','bowl','baseball3d','baseball','purple','rummy','mahjong','meow','rainbow','poker','dice','deliver3d','deliver','chess','qi','racer','brawl','bball3d','bball','h3d','golf3d','golf','pool3d','pool','blocks','drum','dance','tower','jelly','rich','space','royale','draw','wolf','passbomb','bubble','claw','tank','dash','spin','night','chase3d','chase','sumo','sky','boxing','ace','classic','hide','spy','sling','room','boomcode','tug','truth','charades','dial','mission','relay','bluff','party','gems','chair','tacit','piano','stroke','dragon','badminton','cook','fish','pickleball','tennis','pingpong','racket','uikit','fruit','mow','ctower','farm'].map(function(n){ return '<script src="'+n+'.js'+q+'"><\/script>'; }).join('')); })();
 </script>
